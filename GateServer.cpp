@@ -5,11 +5,36 @@
 #include "CServer.h"
 #include "ConfigMgr.h"
 #include <hiredis/hiredis.h>
+#include "RedisMgr.h"
+
+void TestRedisMgr() {
+	//assert(RedisMgr::GetInstance()->Connect("81.68.86.146", 6380));
+	//assert(RedisMgr::GetInstance()->Auth("123456"));
+
+	assert(RedisMgr::GetInstance()->Set("blogwebsite", "llfc.club"));
+	std::string value = "";
+	assert(RedisMgr::GetInstance()->Get("blogwebsite", value));
+	assert(RedisMgr::GetInstance()->Get("nonekey", value) == false);
+	assert(RedisMgr::GetInstance()->HSet("bloginfo", "blogwebsite", "llfc.club"));
+	assert(RedisMgr::GetInstance()->HGet("bloginfo", "blogwebsite") != "");
+	assert(RedisMgr::GetInstance()->ExistsKey("bloginfo"));
+	assert(RedisMgr::GetInstance()->Del("bloginfo"));
+	assert(RedisMgr::GetInstance()->Del("bloginfo"));
+	assert(RedisMgr::GetInstance()->ExistsKey("bloginfo") == false);
+	assert(RedisMgr::GetInstance()->LPush("lpushkey1", "lpushvalue1"));
+	assert(RedisMgr::GetInstance()->LPush("lpushkey1", "lpushvalue2"));
+	assert(RedisMgr::GetInstance()->LPush("lpushkey1", "lpushvalue3"));
+	assert(RedisMgr::GetInstance()->RPop("lpushkey1", value));
+	assert(RedisMgr::GetInstance()->RPop("lpushkey1", value));
+	assert(RedisMgr::GetInstance()->LPop("lpushkey1", value));
+	assert(RedisMgr::GetInstance()->LPop("lpushkey2", value) == false);
+	//RedisMgr::GetInstance()->Close();
+}
 
 void TestRedis() {
 	//连接redis 需要启动才可以进行连接
 //redis默认监听端口为6387 可以再配置文件中修改
-	redisContext* c = redisConnect("127.0.0.1", 6380);
+	redisContext* c = redisConnect("81.68.86.146", 6380);
 	if (c->err)
 	{
 		printf("Connect to redisServer faile:%s\n", c->errstr);
@@ -99,8 +124,10 @@ void TestRedis() {
 
 int main()
 {	
-	TestRedis(); // 测试 Redis 连接和命令执行
+	TestRedisMgr();
+	//TestRedis(); // 测试 Redis 连接和命令执行
 	auto & gCfgMgr = ConfigMgr::Inst(); // 获取全局配置管理器实例
+	//ConfigMgr gCfgMgr;
 	std::string gate_port_str = gCfgMgr["GateServer"]["port"]; // 从配置管理器中获取 GateServer 的端口号配置
 	unsigned short gate_port = atoi(gate_port_str.c_str()); // 将端口号字符串转换为无符号短整数类型
 

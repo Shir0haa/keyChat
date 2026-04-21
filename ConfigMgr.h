@@ -59,14 +59,9 @@ struct SectionInfo {
 class ConfigMgr
 {
 public:
-	// @brief 析构函数，清空所有配置项
 	~ConfigMgr() {
 		_config_map.clear();
 	}
-
-	// @brief 重载下标运算符，用于通过节名获取对应的配置节信息
-	// @param section 节(Section)名
-	// @return 如果查找到该节，返回对应的 SectionInfo 对象；如果未找到，则返回空的 SectionInfo 对象
 	SectionInfo operator[](const std::string& section) {
 		if (_config_map.find(section) == _config_map.end()) {
 			return SectionInfo();
@@ -74,31 +69,83 @@ public:
 		return _config_map[section];
 	}
 
-	// @brief 拷贝赋值运算符
-	// @param src 要赋值的源对象
-	// @return 返回当前对象的引用
-	ConfigMgr& operator=(const ConfigMgr& src) = delete;
 
-	// @brief 拷贝构造函数
-	// @param src 要拷贝的源对象
-	ConfigMgr(const ConfigMgr& src) = delete;
+	ConfigMgr& operator=(const ConfigMgr& src) {
+		if (&src == this) {
+			return *this;
+		}
 
-	// @brief 禁止移动构造
-	ConfigMgr(ConfigMgr&&) = delete;
+		this->_config_map = src._config_map;
+	};
 
-	// @brief 禁止移动赋值
-	ConfigMgr& operator=(ConfigMgr&&) = delete;
+	ConfigMgr(const ConfigMgr& src) {
+		this->_config_map = src._config_map;
+	}
 
-	// @brief 获取单例实例
-	// @return 返回单例 ConfigMgr 引用
 	static ConfigMgr& Inst() {
 		static ConfigMgr cfg_mgr;
 		return cfg_mgr;
 	}
-private:
-	// @brief 存储 section 和对应 key-value 对的 map 数据结构
-	std::map<std::string, SectionInfo> _config_map;
-
 	ConfigMgr();
-	
+private:
+
+	// 存储section和key-value对的map  
+	std::map<std::string, SectionInfo> _config_map;
 };
+
+
+
+
+
+
+
+
+
+
+
+//class ConfigMgr
+//{
+//public:
+//	// @brief 析构函数，清空所有配置项
+//	~ConfigMgr() {
+//		_config_map.clear();
+//	}
+//
+//	// @brief 重载下标运算符，用于通过节名获取对应的配置节信息
+//	// @param section 节(Section)名
+//	// @return 如果查找到该节，返回对应的 SectionInfo 对象；如果未找到，则返回空的 SectionInfo 对象
+//	SectionInfo operator[](const std::string& section) {
+//		if (_config_map.find(section) == _config_map.end()) {
+//			return SectionInfo();
+//		}
+//		return _config_map[section];
+//	}
+//
+//	// @brief 拷贝赋值运算符
+//	// @param src 要赋值的源对象
+//	// @return 返回当前对象的引用
+//	ConfigMgr& operator=(const ConfigMgr& src) = delete;
+//
+//	// @brief 拷贝构造函数
+//	// @param src 要拷贝的源对象
+//	ConfigMgr(const ConfigMgr& src) = delete;
+//
+//	// @brief 禁止移动构造
+//	ConfigMgr(ConfigMgr&&) = delete;
+//
+//	// @brief 禁止移动赋值
+//	ConfigMgr& operator=(ConfigMgr&&) = delete;
+//
+//	// @brief 获取单例实例
+//	// @return 返回单例 ConfigMgr 引用
+//	static ConfigMgr& Inst() {
+//		static ConfigMgr cfg_mgr;
+//		return cfg_mgr;
+//	}
+//private:
+//	// @brief 存储 section 和对应 key-value 对的 map 数据结构
+//	std::map<std::string, SectionInfo> _config_map;
+//
+//	ConfigMgr();
+//	
+//};
