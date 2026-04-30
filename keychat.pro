@@ -1,4 +1,4 @@
-QT += widgets
+QT += widgets core gui network
 
 CONFIG += c++17
 
@@ -7,18 +7,24 @@ CONFIG += c++17
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    clickedlabel.cpp \
     global.cpp \
+    httpmgr.cpp \
     logindialog.cpp \
     main.cpp \
     mainwindow.cpp \
-    registerdialog.cpp
+    registerdialog.cpp \
+    timerbtn.cpp
 
 HEADERS += \
+    clickedlabel.h \
     global.h \
+    httpmgr.h \
     logindialog.h \
     mainwindow.h \
     registerdialog.h \
-    singleton.h
+    singleton.h \
+    timerbtn.h
 
 FORMS += \
     logindialog.ui \
@@ -34,3 +40,30 @@ else: unix:!android: target.path = /opt/$${TARGET}/bin
 
 RESOURCES += \
     rc.qrc
+
+DISTFILES += \
+    config.ini
+
+# 自动复制配置文件到可执行文件输出目录
+win32 {
+    CONFIG(debug, debug|release) {
+        DEST_DIR = $$OUT_PWD/debug
+    } else {
+        DEST_DIR = $$OUT_PWD/release
+    }
+
+    SRC_FILE = $$PWD/config.ini
+    DST_FILE = $$DEST_DIR/config.ini
+
+    # 将路径中的正斜杠转换为反斜杠（Windows 兼容）
+    SRC_FILE_WIN = $$replace(SRC_FILE, /, \\)
+    DST_FILE_WIN = $$replace(DST_FILE, /, \\)
+
+    # 使用双引号包裹路径，并执行 copy 命令
+    QMAKE_POST_LINK += copy /Y \"$$SRC_FILE_WIN\" \"$$DST_FILE_WIN\"
+}
+
+# message("OUT_PWD: $$OUT_PWD")
+# message("DEST_DIR: $$DEST_DIR")
+# message("SRC_FILE: $$SRC_FILE")
+# message("DST_FILE: $$DST_FILE")
