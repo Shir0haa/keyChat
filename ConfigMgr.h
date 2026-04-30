@@ -5,56 +5,56 @@
 #include <string>
 
 /**
- * @brief ´æ´¢ÅäÖÃ½ÚÐÅÏ¢µÄ½á¹¹Ìå
+ * @brief ï¿½æ´¢ï¿½ï¿½ï¿½Ã½ï¿½ï¿½ï¿½Ï¢ï¿½Ä½á¹¹ï¿½ï¿½
  * 
- * ¹ÜÀí ini ÎÄ¼þ»òÀàËÆÅäÖÃÎÄ¼þÖÐÌØ¶¨¶Î£¨Section£©µÄ¼üÖµ¶ÔÊý¾Ý¡£
+ * ï¿½ï¿½ï¿½ï¿½ ini ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½Ø¶ï¿½ï¿½Î£ï¿½Sectionï¿½ï¿½ï¿½Ä¼ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½Ý¡ï¿½
  */
 struct SectionInfo {
-	// @brief Ä¬ÈÏ¹¹Ôìº¯Êý
+	// @brief Ä¬ï¿½Ï¹ï¿½ï¿½ìº¯ï¿½ï¿½
 	SectionInfo() {}
 	
-	// @brief Îö¹¹º¯Êý£¬Çå¿ÕÅäÖÃÊý¾Ý¼¯ºÏ
+	// @brief ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ý¼ï¿½ï¿½ï¿½
 	~SectionInfo() {
 		_section_datas.clear();
 	}
 
-	// @brief ¿½±´¹¹Ôìº¯Êý
-	// @param src Òª¿½±´µÄÔ´¶ÔÏó
+	// @brief ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ìº¯ï¿½ï¿½
+	// @param src Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô´ï¿½ï¿½ï¿½ï¿½
 	SectionInfo(const SectionInfo& src) {
 		_section_datas = src._section_datas;
 	}
 
-	// @brief ¿½±´¸³ÖµÔËËã·û
-	// @param src Òª¸³ÖµµÄÔ´¶ÔÏó
-	// @return ·µ»Øµ±Ç°¶ÔÏóµÄÒýÓÃ
+	// @brief ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½
+	// @param src Òªï¿½ï¿½Öµï¿½ï¿½Ô´ï¿½ï¿½ï¿½ï¿½
+	// @return ï¿½ï¿½ï¿½Øµï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	SectionInfo& operator = (const SectionInfo& src) {
 		if (&src == this) {
 			return *this;
 		}
 
 		this->_section_datas = src._section_datas;
-		return *this; // Ìí¼ÓÁËÈ±Ê§µÄ·µ»ØÖµ
+		return *this; // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È±Ê§ï¿½Ä·ï¿½ï¿½ï¿½Öµ
 	}
 
-	// @brief ´æ´¢¼üÖµ¶ÔÊôÐÔµÄÊý¾Ý×Öµä
+	// @brief ï¿½æ´¢ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½Ôµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½
 	std::map<std::string, std::string> _section_datas;
 	
-	// @brief ÖØÔØÏÂ±êÔËËã·û£¬ÓÃÓÚÍ¨¹ý¼üÃû»ñÈ¡¶ÔÓ¦µÄÖµ
-	// @param key ¼üÃû
-	// @return Èç¹û²éÕÒµ½¸Ã¼ü£¬·µ»Ø¶ÔÓ¦µÄÖµ×Ö·û´®£»Èç¹ûÎ´ÕÒµ½£¬Ôò·µ»Ø¿Õ×Ö·û´®
+	// @brief ï¿½ï¿½ï¿½ï¿½ï¿½Â±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½Ó¦ï¿½ï¿½Öµ
+	// @param key ï¿½ï¿½ï¿½ï¿½
+	// @return ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òµï¿½ï¿½Ã¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ø¶ï¿½Ó¦ï¿½ï¿½Öµï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î´ï¿½Òµï¿½ï¿½ï¿½ï¿½ò·µ»Ø¿ï¿½ï¿½Ö·ï¿½ï¿½ï¿½
 	std::string  operator[](const std::string& key) {
 		if (_section_datas.find(key) == _section_datas.end()) {
 			return "";
 		}
-		// ÕâÀï¿ÉÒÔÌí¼ÓÒ»Ð©±ß½ç¼ì²é  
+		// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»Ð©ï¿½ß½ï¿½ï¿½ï¿½  
 		return _section_datas[key];
 	}
 };
 
 /**
- * @brief ÅäÖÃ¹ÜÀíÆ÷Àà
+ * @brief ï¿½ï¿½ï¿½Ã¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
  * 
- * ¹ÜÀí ini ÎÄ¼þµÄËùÓÐÅäÖÃ½Ú£¨Section£©¼°Æä¶ÔÓ¦µÄÊý¾Ý¡£
+ * ï¿½ï¿½ï¿½ï¿½ ini ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã½Ú£ï¿½Sectionï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½ï¿½Ý¡ï¿½
  */
 class ConfigMgr
 {
@@ -76,6 +76,7 @@ public:
 		}
 
 		this->_config_map = src._config_map;
+		return *this;
 	};
 
 	ConfigMgr(const ConfigMgr& src) {
@@ -89,7 +90,7 @@ public:
 	ConfigMgr();
 private:
 
-	// ´æ´¢sectionºÍkey-value¶ÔµÄmap  
+	// ï¿½æ´¢sectionï¿½ï¿½key-valueï¿½Ôµï¿½map  
 	std::map<std::string, SectionInfo> _config_map;
 };
 
@@ -106,14 +107,14 @@ private:
 //class ConfigMgr
 //{
 //public:
-//	// @brief Îö¹¹º¯Êý£¬Çå¿ÕËùÓÐÅäÖÃÏî
+//	// @brief ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 //	~ConfigMgr() {
 //		_config_map.clear();
 //	}
 //
-//	// @brief ÖØÔØÏÂ±êÔËËã·û£¬ÓÃÓÚÍ¨¹ý½ÚÃû»ñÈ¡¶ÔÓ¦µÄÅäÖÃ½ÚÐÅÏ¢
-//	// @param section ½Ú(Section)Ãû
-//	// @return Èç¹û²éÕÒµ½¸Ã½Ú£¬·µ»Ø¶ÔÓ¦µÄ SectionInfo ¶ÔÏó£»Èç¹ûÎ´ÕÒµ½£¬Ôò·µ»Ø¿ÕµÄ SectionInfo ¶ÔÏó
+//	// @brief ï¿½ï¿½ï¿½ï¿½ï¿½Â±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¨ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½ï¿½Ã½ï¿½ï¿½ï¿½Ï¢
+//	// @param section ï¿½ï¿½(Section)ï¿½ï¿½
+//	// @return ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òµï¿½ï¿½Ã½Ú£ï¿½ï¿½ï¿½ï¿½Ø¶ï¿½Ó¦ï¿½ï¿½ SectionInfo ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Î´ï¿½Òµï¿½ï¿½ï¿½ï¿½ò·µ»Ø¿Õµï¿½ SectionInfo ï¿½ï¿½ï¿½ï¿½
 //	SectionInfo operator[](const std::string& section) {
 //		if (_config_map.find(section) == _config_map.end()) {
 //			return SectionInfo();
@@ -121,29 +122,29 @@ private:
 //		return _config_map[section];
 //	}
 //
-//	// @brief ¿½±´¸³ÖµÔËËã·û
-//	// @param src Òª¸³ÖµµÄÔ´¶ÔÏó
-//	// @return ·µ»Øµ±Ç°¶ÔÏóµÄÒýÓÃ
+//	// @brief ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½
+//	// @param src Òªï¿½ï¿½Öµï¿½ï¿½Ô´ï¿½ï¿½ï¿½ï¿½
+//	// @return ï¿½ï¿½ï¿½Øµï¿½Ç°ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 //	ConfigMgr& operator=(const ConfigMgr& src) = delete;
 //
-//	// @brief ¿½±´¹¹Ôìº¯Êý
-//	// @param src Òª¿½±´µÄÔ´¶ÔÏó
+//	// @brief ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ìº¯ï¿½ï¿½
+//	// @param src Òªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô´ï¿½ï¿½ï¿½ï¿½
 //	ConfigMgr(const ConfigMgr& src) = delete;
 //
-//	// @brief ½ûÖ¹ÒÆ¶¯¹¹Ôì
+//	// @brief ï¿½ï¿½Ö¹ï¿½Æ¶ï¿½ï¿½ï¿½ï¿½ï¿½
 //	ConfigMgr(ConfigMgr&&) = delete;
 //
-//	// @brief ½ûÖ¹ÒÆ¶¯¸³Öµ
+//	// @brief ï¿½ï¿½Ö¹ï¿½Æ¶ï¿½ï¿½ï¿½Öµ
 //	ConfigMgr& operator=(ConfigMgr&&) = delete;
 //
-//	// @brief »ñÈ¡µ¥ÀýÊµÀý
-//	// @return ·µ»Øµ¥Àý ConfigMgr ÒýÓÃ
+//	// @brief ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½Êµï¿½ï¿½
+//	// @return ï¿½ï¿½ï¿½Øµï¿½ï¿½ï¿½ ConfigMgr ï¿½ï¿½ï¿½ï¿½
 //	static ConfigMgr& Inst() {
 //		static ConfigMgr cfg_mgr;
 //		return cfg_mgr;
 //	}
 //private:
-//	// @brief ´æ´¢ section ºÍ¶ÔÓ¦ key-value ¶ÔµÄ map Êý¾Ý½á¹¹
+//	// @brief ï¿½æ´¢ section ï¿½Í¶ï¿½Ó¦ key-value ï¿½Ôµï¿½ map ï¿½ï¿½ï¿½Ý½á¹¹
 //	std::map<std::string, SectionInfo> _config_map;
 //
 //	ConfigMgr();

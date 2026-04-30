@@ -1,6 +1,11 @@
-#include "LogicSystem.h"
+ï»¿#include "LogicSystem.h"
 #include "HttpConnection.h"
 #include "VarifyGrpcClient.h"
+#include "RedisMgr.h"
+#include "const.h"
+#include <json/json.h>
+#include <json/reader.h>
+#include "MysqlMgr.h"
 
 LogicSystem::LogicSystem() {
 	RegGet("/get_test", [](std::shared_ptr<HttpConnection> connection) {
@@ -13,49 +18,142 @@ LogicSystem::LogicSystem() {
 		}
 	});
 
-	// ×¢²áÒ»¸ö´¦ÀíPOSTÇëÇóµÄ»Øµ÷º¯Êı£¬Â·¾¶Îª "/get_varifycode"
+	// æ³¨å†Œä¸€ä¸ªå¤„ç†POSTè¯·æ±‚çš„å›è°ƒå‡½æ•°ï¼Œè·¯å¾„ä¸º "/get_varifycode"
 	RegPost("/get_varifycode", [](std::shared_ptr<HttpConnection> connection) {
-		// 1. »ñÈ¡ÇëÇóÌåÖĞµÄÊı¾İ£¬²¢½«Æä×ª»»Îª×Ö·û´®
+		// 1. è·å–è¯·æ±‚ä½“ä¸­çš„æ•°æ®ï¼Œå¹¶å°†å…¶è½¬æ¢ä¸ºå­—ç¬¦ä¸²
 		auto body_str = boost::beast::buffers_to_string(connection->_request.body().data());
 		std::cout << "receive body is " << body_str << std::endl;
 		
-		// 2. ÉèÖÃHTTPÏìÓ¦µÄContent-TypeÍ·²¿Îª "text/json"£¬¸æÖª¿Í»§¶Ë·µ»ØµÄÊÇJSONÊı¾İ
+		// 2. è®¾ç½®HTTPå“åº”çš„Content-Typeå¤´éƒ¨ä¸º "text/json"ï¼Œå‘ŠçŸ¥å®¢æˆ·ç«¯è¿”å›çš„æ˜¯JSONæ•°æ®
 		connection->_response.set(http::field::content_type, "text/json");
 		
-		Json::Value root;         // ÓÃÓÚ¹¹½¨ÏìÓ¦µÄJSON¶ÔÏó
-		Json::Reader reader;      // JSONÊı¾İ½âÎöÆ÷
-		Json::Value src_root;     // ÓÃÓÚ´æ´¢´ÓÇëÇóÌå½âÎö³öµÄJSONÊı¾İ
+		Json::Value root;         // ç”¨äºæ„å»ºå“åº”çš„JSONå¯¹è±¡
+		Json::Reader reader;      // JSONæ•°æ®è§£æå™¨
+		Json::Value src_root;     // ç”¨äºå­˜å‚¨ä»è¯·æ±‚ä½“è§£æå‡ºçš„JSONæ•°æ®
 		
-		// 3. ³¢ÊÔ½«×Ö·û´® body_str ½âÎöÎª src_root JSON¶ÔÏó
+		// 3. å°è¯•å°†å­—ç¬¦ä¸² body_str è§£æä¸º src_root JSONå¯¹è±¡
 		bool parse_success = reader.parse(body_str, src_root);
 		
-		// 4. ½âÎöÊ§°ÜµÄ´íÎó´¦Àí	
+		// 4. è§£æå¤±è´¥çš„é”™è¯¯å¤„ç†	
 		if (!parse_success) {
 			std::cout << "Failed to parse JSON data!" << std::endl;
-			// ÉèÖÃ´íÎóÏìÓ¦±¨ÎÄ£¬´íÎóÂëÎª Error_Json
+			// è®¾ç½®é”™è¯¯å“åº”æŠ¥æ–‡ï¼Œé”™è¯¯ç ä¸º Error_Json
 			root["error"] = ErrorCodes::Error_Json;
-			// ½«ÏìÓ¦JSON¶ÔÏó×ª»»Îª¸ñÊ½»¯µÄ×Ö·û´®
+			// å°†å“åº”JSONå¯¹è±¡è½¬æ¢ä¸ºæ ¼å¼åŒ–çš„å­—ç¬¦ä¸²
 			std::string jsonstr = root.toStyledString();
-			// ½«ÏìÓ¦×Ö·û´®Ğ´ÈëHTTPÁ¬½ÓµÄÏìÓ¦ÌåÖĞ
+			// å°†å“åº”å­—ç¬¦ä¸²å†™å…¥HTTPè¿æ¥çš„å“åº”ä½“ä¸­
 			beast::ostream(connection->_response.body()) << jsonstr;
-			return true; // ·µ»Øtrue±íÊ¾´¦ÀíÍê³É
+			return true; // è¿”å›trueè¡¨ç¤ºå¤„ç†å®Œæˆ
 		}
 
-		// 5. ½âÎö³É¹¦ºóµÄ´¦ÀíÂß¼­
-		// ÌáÈ¡¿Í»§¶Ë·¢ËÍµÄJSONÖĞËù°üº¬µÄ "email" ×Ö¶Î
+		// 5. è§£ææˆåŠŸåçš„å¤„ç†é€»è¾‘
+		// æå–å®¢æˆ·ç«¯å‘é€çš„JSONä¸­æ‰€åŒ…å«çš„ "email" å­—æ®µ
 		auto email = src_root["email"].asString();
-		GetVarifyRsp rsp = VarifyGrpcClient::GetInstance()->GetVarifyCode(email); // µ÷ÓÃ gRPC ¿Í»§¶Ë»ñÈ¡ÑéÖ¤Âë£¬´«ÈëÓÊÏäµØÖ·
+		GetVarifyRsp rsp = VarifyGrpcClient::GetInstance()->GetVarifyCode(email); // è°ƒç”¨ gRPC å®¢æˆ·ç«¯è·å–éªŒè¯ç ï¼Œä¼ å…¥é‚®ç®±åœ°å€
 		std::cout << "email is " << email << std::endl;
 		
-		// ¹¹½¨³É¹¦×´Ì¬µÄÏìÓ¦JSON¶ÔÏó
-		root["error"] = 0;                     // 0 Í¨³£´ú±í³É¹¦
-		root["email"] = src_root["email"];     // Ô­Ñù·µ»ØÓÊÏäµØÖ·
+		// æ„å»ºæˆåŠŸçŠ¶æ€çš„å“åº”JSONå¯¹è±¡
+		root["error"] = 0;                     // 0 é€šå¸¸ä»£è¡¨æˆåŠŸ
+		root["email"] = src_root["email"];     // åŸæ ·è¿”å›é‚®ç®±åœ°å€
 		
-		// ½«×îÖÕ¹¹½¨µÄJSON×ª»»Îª¶ÔÏóĞ´ÈëÏìÓ¦ÌåÖĞ
+		// å°†æœ€ç»ˆæ„å»ºçš„JSONè½¬æ¢ä¸ºå¯¹è±¡å†™å…¥å“åº”ä½“ä¸­
 		std::string jsonstr = root.toStyledString();
 		beast::ostream(connection->_response.body()) << jsonstr;
 		
-		return true; // ·µ»Øtrue±íÊ¾ÇëÇó´¦ÀíÍê³É
+		return true; // è¿”å›trueè¡¨ç¤ºè¯·æ±‚å¤„ç†å®Œæˆ
+		});
+	RegPost("/user_register", [](std::shared_ptr<HttpConnection> connection) {
+		auto body_str = boost::beast::buffers_to_string(connection->_request.body().data());
+		std::cout << "receive body is " << body_str << std::endl;
+		connection->_response.set(http::field::content_type, "text/json");
+		Json::Value root;
+		Json::Reader reader;
+		Json::Value src_root;
+		bool parse_success = reader.parse(body_str, src_root);
+		if (!parse_success) {
+			std::cout << "Failed to parse JSON data!" << std::endl;
+			root["error"] = ErrorCodes::Error_Json;
+			std::string jsonstr = root.toStyledString();
+			beast::ostream(connection->_response.body()) << jsonstr;
+			return true;
+		}
+		/*Json::Value root;
+		Json::Value src_root;
+		Json::CharReaderBuilder builder;
+		std::unique_ptr<Json::CharReader> reader(builder.newCharReader());
+		std::string parse_errors;
+
+		if (!reader->parse(body_str.data(), body_str.data() + body_str.size(), &src_root, &parse_errors)) {
+			std::cout << "ã€GateServerã€‘ æ³¨å†Œè¯·æ±‚ JSON è§£æå¤±è´¥: " << parse_errors << std::endl;
+			root["error"] = ErrorCodes::Error_Json;
+			beast::ostream(connection->_response.body()) << root.toStyledString();
+			return true;
+		}*/
+		auto email = src_root["email"].asString();
+		auto name = src_root["user"].asString();
+		auto pwd = src_root["password"].asString();
+		if (pwd.empty()) {
+			pwd = src_root["passwd"].asString();
+		}
+		auto confirm = src_root["confirm"].asString();
+
+		if (pwd != confirm) {
+			std::cout << "password err " << std::endl;
+			root["error"] = ErrorCodes::PasswdErr;
+			std::string jsonstr = root.toStyledString();
+			beast::ostream(connection->_response.body()) << jsonstr;
+			return true;
+		}
+
+		//å…ˆæŸ¥æ‰¾redisä¸­emailå¯¹åº”çš„éªŒè¯ç æ˜¯å¦åˆç†
+		std::string  varify_code;
+		bool b_get_varify = RedisMgr::GetInstance()->Get(CODEPREFIX + src_root["email"].asString(), varify_code);
+		if (!b_get_varify) {
+			std::cout << " get varify code expired" << std::endl;
+			root["error"] = ErrorCodes::VarifyExpired;
+			std::string jsonstr = root.toStyledString();
+			beast::ostream(connection->_response.body()) << jsonstr;
+			return true;
+		}
+
+		if (varify_code != src_root["varifycode"].asString()) {
+			std::cout << " varify code error" << std::endl;
+			root["error"] = ErrorCodes::VarifyCodeErr;
+			std::string jsonstr = root.toStyledString();
+			beast::ostream(connection->_response.body()) << jsonstr;
+			return true;
+		}
+
+		////è®¿é—®redisæŸ¥æ‰¾
+		//bool b_usr_exist = RedisMgr::GetInstance()->ExistsKey(src_root["user"].asString());
+		//if (b_usr_exist) {
+		//	std::cout << " user exist" << std::endl;
+		//	root["error"] = ErrorCodes::UserExist;
+		//	std::string jsonstr = root.toStyledString();
+		//	beast::ostream(connection->_response.body()) << jsonstr;
+		//	return true;
+		//}
+
+		//æŸ¥æ‰¾æ•°æ®åº“åˆ¤æ–­ç”¨æˆ·æ˜¯å¦å­˜åœ¨
+		 //æŸ¥æ‰¾æ•°æ®åº“åˆ¤æ–­ç”¨æˆ·æ˜¯å¦å­˜åœ¨
+		int uid = MysqlMgr::GetInstance()->RegUser(name, email, pwd);
+		if (uid == 0 || uid == -1) {
+			std::cout << " user or email exist" << std::endl;
+			root["error"] = ErrorCodes::UserExist;
+			std::string jsonstr = root.toStyledString();
+			beast::ostream(connection->_response.body()) << jsonstr;
+			return true;
+		}
+		root["error"] = 0;
+		root["uid"] = uid;
+		root["email"] = email;
+		root["user"] = name;
+		root["passwd"] = pwd;
+		root["confirm"] = confirm;
+		root["varifycode"] = src_root["varifycode"].asString();
+		std::string jsonstr = root.toStyledString();
+		beast::ostream(connection->_response.body()) << jsonstr;
+		return true;
 		});
 }
 

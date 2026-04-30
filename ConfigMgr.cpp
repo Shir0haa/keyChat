@@ -1,62 +1,135 @@
 #include "ConfigMgr.h"
 #include "const.h"
+#include <Windows.h>
+#include <fstream>
+#include <set>
+#include <sstream>
+#include <vector>
 
-// ConfigMgr ¹¹Ôìº¯Êý£º³õÊ¼»¯ÅäÖÃ¹ÜÀíÆ÷²¢´ÓÎÄ¼þÖÐ¼ÓÔØÅäÖÃ
+namespace {
+
+boost::filesystem::path GetExeDir() {
+	char exe_path[MAX_PATH] = { 0 };
+	DWORD len = GetModuleFileNameA(nullptr, exe_path, MAX_PATH);
+	if (len == 0 || len == MAX_PATH) {
+		return boost::filesystem::path();
+	}
+	return boost::filesystem::path(std::string(exe_path, len)).parent_path();
+}
+
+boost::filesystem::path FindConfigPath() {
+	std::vector<boost::filesystem::path> roots;
+	roots.push_back(boost::filesystem::current_path());
+
+	auto exe_dir = GetExeDir();
+	if (!exe_dir.empty()) {
+		roots.push_back(exe_dir);
+	}
+
+	std::set<std::string> visited;
+	for (const auto& root : roots) {
+		auto dir = root;
+		for (int i = 0; i < 8 && !dir.empty(); ++i) {
+			auto key = dir.string();
+			if (!visited.insert(key).second) {
+				dir = dir.parent_path();
+				continue;
+			}
+
+			auto candidate = dir / "config.ini";
+			if (boost::filesystem::exists(candidate) && boost::filesystem::is_regular_file(candidate)) {
+				return candidate;
+			}
+			dir = dir.parent_path();
+		}
+	}
+
+	return boost::filesystem::path();
+}
+
+}
+
+// ConfigMgr ï¿½ï¿½ï¿½ìº¯ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½Ã¹ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½Ð¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 ConfigMgr::ConfigMgr() {
-	// »ñÈ¡µ±Ç°¹¤×÷Ä¿Â¼  
-	boost::filesystem::path current_path = boost::filesystem::current_path();
-	
-	// ¹¹½¨ config.ini ÎÄ¼þµÄÍêÕûÂ·¾¶  
-	boost::filesystem::path config_path = current_path / "config.ini";
-	
-	// ÔÚ¿ØÖÆÌ¨Êä³öÅäÖÃÎÄ¼þµÄÍêÕûÂ·¾¶£¬ÓÃÓÚµ÷ÊÔ
+	auto config_path = FindConfigPath();
+	if (config_path.empty()) {
+		std::cerr << "ConfigMgr: cannot find config.ini. cwd="
+			<< boost::filesystem::current_path() << std::endl;
+		return;
+	}
+
 	std::cout << "Config path: " << config_path << std::endl;
 
-	// ÉùÃ÷ÊôÐÔÊ÷¶ÔÏó£¬ÓÃÓÚ´æ´¢ INI ÎÄ¼þµÄÄÚÈÝ  
+	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ú´æ´¢ INI ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	boost::property_tree::ptree pt;
-	
-	// Ê¹ÓÃ Boost.PropertyTree ¶ÁÈ¡ INI ÎÄ¼þ²¢½âÎöµ½ÊôÐÔÊ÷ÖÐ
-	boost::property_tree::read_ini(config_path.string(), pt);
 
-	// ±éÀú½âÎö³öµÄÊôÐÔÊ÷ÖÐµÄËùÓÐ section£¨¶Î£©
+	try {
+		std::ifstream ifs(config_path.string(), std::ios::binary);
+		if (!ifs.is_open()) {
+			std::cerr << "ConfigMgr: open config.ini failed: " << config_path << std::endl;
+			return;
+		}
+
+		std::string content((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
+		if (content.size() >= 3 &&
+			static_cast<unsigned char>(content[0]) == 0xEF &&
+			static_cast<unsigned char>(content[1]) == 0xBB &&
+			static_cast<unsigned char>(content[2]) == 0xBF) {
+			content.erase(0, 3);
+		}
+
+		std::istringstream iss(content);
+		// Ê¹ï¿½ï¿½ Boost.PropertyTree ï¿½ï¿½È¡ INI ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+		boost::property_tree::read_ini(iss, pt);
+	}
+	catch (const boost::property_tree::ini_parser::ini_parser_error& e) {
+		std::cerr << "ConfigMgr: parse config.ini failed: " << e.what() << std::endl;
+		return;
+	}
+	catch (const std::exception& e) {
+		std::cerr << "ConfigMgr: read config.ini failed: " << e.what() << std::endl;
+		return;
+	}
+
+	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ðµï¿½ï¿½ï¿½ï¿½ï¿½ sectionï¿½ï¿½ï¿½Î£ï¿½
 	for (const auto& section_pair : pt) {
-		// »ñÈ¡ section µÄÃû³Æ
+		// ï¿½ï¿½È¡ section ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		const std::string& section_name = section_pair.first;
-		// »ñÈ¡¸Ã section ÏÂµÄËùÓÐÅäÖÃÏîÊ÷
+		// ï¿½ï¿½È¡ï¿½ï¿½ section ï¿½Âµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		const boost::property_tree::ptree& section_tree = section_pair.second;
 
-		// ÉùÃ÷Ò»¸ö map£¬ÓÃÓÚÁÙÊ±´æ´¢µ±Ç° section ÏÂµÄ key-value£¨¼üÖµ¶Ô£©  
+		// ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ mapï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ê±ï¿½æ´¢ï¿½ï¿½Ç° section ï¿½Âµï¿½ key-valueï¿½ï¿½ï¿½ï¿½Öµï¿½Ô£ï¿½  
 		std::map<std::string, std::string> section_config;
 		
-		// ±éÀúµ±Ç° section ÏÂµÄËùÓÐ key-value ¶Ô  
+		// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç° section ï¿½Âµï¿½ï¿½ï¿½ï¿½ï¿½ key-value ï¿½ï¿½  
 		for (const auto& key_value_pair : section_tree) {
-			// »ñÈ¡¼üÃû
+			// ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½
 			const std::string& key = key_value_pair.first;
-			// »ñÈ¡¶ÔÓ¦µÄÖµ£¬²¢×ª»»Îª×Ö·û´®ÀàÐÍ
+			// ï¿½ï¿½È¡ï¿½ï¿½Ó¦ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½×ªï¿½ï¿½Îªï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 			const std::string& value = key_value_pair.second.get_value<std::string>();
-			// ½«¼üÖµ¶Ô´æÈëÁÙÊ± map ÖÐ
+			// ï¿½ï¿½ï¿½ï¿½Öµï¿½Ô´ï¿½ï¿½ï¿½ï¿½ï¿½Ê± map ï¿½ï¿½
 			section_config[key] = value;
 		}
 		
-		// ´´½¨Ò»¸ö SectionInfo ½á¹¹Ìå/Àà¶ÔÏóÀ´±£´æÕâÐ©ÅäÖÃ
+		// ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ SectionInfo ï¿½á¹¹ï¿½ï¿½/ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ð©ï¿½ï¿½ï¿½ï¿½
 		SectionInfo sectionInfo;
 		sectionInfo._section_datas = section_config;
 		
-		// ½«×é×°ºÃµÄ section ¶ÔÏó±£´æµ½³ÉÔ±±äÁ¿ _config_map ÖÐ£¬ÒÔ section Ãû³ÆÎª¼ü
+		// ï¿½ï¿½ï¿½ï¿½×°ï¿½Ãµï¿½ section ï¿½ï¿½ï¿½ó±£´æµ½ï¿½ï¿½Ô±ï¿½ï¿½ï¿½ï¿½ _config_map ï¿½Ð£ï¿½ï¿½ï¿½ section ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½
 		_config_map[section_name] = sectionInfo;
 	}
 
-	// ±éÀú²¢Êä³ö _config_map ÖÐËùÓÐµÄ section ºÍ key-value ¶Ô£¬ÓÃÓÚÑéÖ¤¶ÁÈ¡½á¹û
+	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ _config_map ï¿½ï¿½ï¿½ï¿½ï¿½Ðµï¿½ section ï¿½ï¿½ key-value ï¿½Ô£ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö¤ï¿½ï¿½È¡ï¿½ï¿½ï¿½
 	for (const auto& section_entry : _config_map) {
-		// »ñÈ¡ section Ãû³Æ
+		// ï¿½ï¿½È¡ section ï¿½ï¿½ï¿½ï¿½
 		const std::string& section_name = section_entry.first;
-		// »ñÈ¡¶ÔÓ¦µÄÅäÖÃÊý¾Ý
+		// ï¿½ï¿½È¡ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		SectionInfo section_config = section_entry.second;
 		
-		// ´òÓ¡ section µÄÍ·²¿£¬ÀýÈç [SectionName]
+		// ï¿½ï¿½Ó¡ section ï¿½ï¿½Í·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ [SectionName]
 		std::cout << "[" << section_name << "]" << std::endl;
 		
-		// ±éÀú´òÓ¡µ±Ç° section ÏÂµÄËùÓÐÊôÐÔºÍÖµ
+		// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ó¡ï¿½ï¿½Ç° section ï¿½Âµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ôºï¿½Öµ
 		for (const auto& key_value_pair : section_config._section_datas) {
 			std::cout << key_value_pair.first << "=" << key_value_pair.second << std::endl;
 		}

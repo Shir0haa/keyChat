@@ -124,7 +124,7 @@ void TestRedis() {
 
 int main()
 {	
-	TestRedisMgr();
+	//TestRedisMgr();
 	//TestRedis(); // 测试 Redis 连接和命令执行
 	auto & gCfgMgr = ConfigMgr::Inst(); // 获取全局配置管理器实例
 	//ConfigMgr gCfgMgr;
