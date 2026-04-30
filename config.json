@@ -1,0 +1,11 @@
+{
+    "email": {
+      "user": "wjm041009vip@163.com",
+      "pass": "LBrPK9nM6ywGaMb3"
+    },
+    "redis": {
+      "host": "81.68.86.146",
+      "port": 6380,
+      "password": "123456"
+    }
+}
