@@ -10,5 +10,6 @@
         <file>res/unvisible_hover.png</file>
         <file>res/visible.png</file>
         <file>res/visible_hover.png</file>
+        <file>res/head_1.jpg</file>
     </qresource>
 </RCC>
