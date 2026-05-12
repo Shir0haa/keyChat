@@ -31,6 +31,10 @@ LoginDialog::LoginDialog(QWidget *parent)
     initHead();
     initHttpHandlers();
 
+        //连接登录模块http请求结束信号
+        connect(HttpMgr::GetInstance().get(), &HttpMgr::sig_login_mod_finish,
+            this, &LoginDialog::slot_login_mod_finish);
+
     //连接tcp连接请求的信号和槽函数
     connect(this, &LoginDialog::sig_connect_tcp, TcpMgr::GetInstance().get(), &TcpMgr::slot_tcp_connect);
     //连接tcp管理者发出的连接成功信号
