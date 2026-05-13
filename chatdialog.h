@@ -23,6 +23,9 @@ private:
     bool _b_loading;
     void ShowSearch(bool bsearch = false);
     void addChatUserList();
+
+public slots:
+    void slot_loading_chat_user();
 };
 
 #endif // CHATDIALOG_H

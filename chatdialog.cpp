@@ -6,6 +6,7 @@
 #include <QRandomGenerator>
 #include "chatuserwid.h"
 #include <QAction>
+#include "loadingdlg.h"
 
 
 ChatDialog::ChatDialog(QWidget *parent)
@@ -49,9 +50,13 @@ ChatDialog::ChatDialog(QWidget *parent)
         //ShowSearch(false);
     });
 
+    //连接加载信号和槽
+    connect(ui->chat_user_list, &ChatUserList::sig_loading_chat_user, this, &ChatDialog::slot_loading_chat_user);
+
+    ShowSearch(false);
     ui->search_edit->SetMaxLength(10);
     addChatUserList();
-    ShowSearch(false);
+
 
 }
 
@@ -123,4 +128,22 @@ void ChatDialog::addChatUserList()
         ui->chat_user_list->addItem(item);
         ui->chat_user_list->setItemWidget(item, chat_user_wid);
     }
+}
+
+void ChatDialog::slot_loading_chat_user()
+{
+    if(_b_loading){
+        return;
+    }
+
+    _b_loading = true;
+    LoadingDlg *loadingDialog = new LoadingDlg(this);
+    loadingDialog->setModal(true);
+    loadingDialog->show();
+    qDebug() << "add new data to list.....";
+    addChatUserList();
+    // 加载完成后关闭对话框
+    loadingDialog->deleteLater();
+
+    _b_loading = false;
 }
