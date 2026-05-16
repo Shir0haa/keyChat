@@ -36,7 +36,7 @@ void ChatPage::on_send_btn_clicked()
 {
     auto pTextEdit = ui->chatEdit;
     ChatRole role = ChatRole::Self;
-    QString userName = QStringLiteral("Shiroah");
+    QString userName = QStringLiteral("王俊民");
     QString userIcon = ":/res/head_1.jpg";
 
     const QVector<MsgInfo>& msgList = pTextEdit->getMsgList();

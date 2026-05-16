@@ -89,12 +89,15 @@ void ChatView::onVScrollBarMoved(int min, int max)
 
 void ChatView::initStyleSheet()
 {
-    //    QScrollBar *scrollBar = m_pScrollArea->verticalScrollBar();
-    //    scrollBar->setStyleSheet("QScrollBar{background:transparent;}"
-    //                             "QScrollBar:vertical{background:transparent;width:8px;}"
-    //                             "QScrollBar::handle:vertical{background:red; border-radius:4px;min-height:20px;}"
-    //                             "QScrollBar::add-line:vertical{height:0px}"
-    //                             "QScrollBar::sub-line:vertical{height:0px}"
-    //                             "QScrollBar::add-page:vertical {background:transparent;}"
-    //                             "QScrollBar::sub-page:vertical {background:transparent;}");
+       // QScrollBar *scrollBar = m_pScrollArea->verticalScrollBar();
+       // scrollBar->setStyleSheet("QScrollBar{background:transparent;}"
+       //                          "QScrollBar:vertical{background:transparent;width:8px;}"
+       //                          "QScrollBar::handle:vertical{background:red; border-radius:4px;min-height:20px;}"
+       //                          "QScrollBar::add-line:vertical{height:0px}"
+       //                          "QScrollBar::sub-line:vertical{height:0px}"
+       //                          "QScrollBar::add-page:vertical {background:transparent;}"
+       //                          "QScrollBar::sub-page:vertical {background:transparent;}");
+
+    m_pScrollArea->setFrameShape(QFrame::NoFrame);
+    m_pScrollArea->setStyleSheet("QScrollArea{background:transparent;border:none}");
 }
