@@ -74,6 +74,8 @@ enum ListItemType{
     ADD_USER_TIP_ITEM, //提示添加用户
     INVALID_ITEM,  //不可点击条目
     GROUP_TIP_ITEM, //分组提示条目
+    LINE_ITEM,  //分割线
+    APPLY_FRIEND_ITEM, //好友申请
 };
 
 enum class ChatRole
@@ -99,6 +101,33 @@ const int  tip_offset = 5;
 
 
 extern QString gate_url_prefix;
+
+const std::vector<QString>  strs ={"hello world !",
+                                   "nice to meet u",
+                                   "New year，new life",
+                                   "You have to love yourself",
+                                   "My love is written in the wind ever since the whole world is you"};
+
+const std::vector<QString> heads = {
+    ":/res/x-logo-icon.png",
+    ":/res/boniu.png",
+    ":/res/cat.ico",
+    ":/res/shi.png",
+    ":/res/maodie.png"
+};
+
+const std::vector<QString> names = {
+    "Niko",
+    "M0nesy",
+    "JKS",
+    "kyusuki",
+    "teses",
+    "karrigan",
+    "frozen",
+    "Hunter"
+};
+
+const int CHAT_COUNT_PER_PAGE = 13;
 
 
 

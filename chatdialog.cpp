@@ -142,31 +142,6 @@ void ChatDialog::ShowSearch(bool bsearch)
     }
 }
 
-std::vector<QString>  strs ={"hello world !",
-                             "nice to meet u",
-                             "New year，new life",
-                             "You have to love yourself",
-                             "My love is written in the wind ever since the whole world is you"};
-
-std::vector<QString> heads = {
-    ":/res/maodie.png",
-    ":/res/boniu.png",
-    ":/res/boniu.png",
-    ":/res/x-logo-icon.png",
-    ":/res/shi.png"
-};
-
-std::vector<QString> names = {
-    "llfc",
-    "zack",
-    "golang",
-    "cpp",
-    "java",
-    "nodejs",
-    "python",
-    "rust"
-};
-
 
 void ChatDialog::addChatUserList()
 {

@@ -30,7 +30,22 @@ QString UserMgr::GetName()
     return _name;
 }
 
+std::vector<std::shared_ptr<ApplyInfo> > UserMgr::GetApplyList()
+{
+    return _apply_list;
+}
+
 UserMgr::UserMgr()
 {
 
+}
+
+void UserMgr::SlotAddFriendRsp(std::shared_ptr<AuthRsp> rsp)
+{
+    // AddFriend(rsp);
+}
+
+void UserMgr::SlotAddFriendAuth(std::shared_ptr<AuthInfo> auth)
+{
+    // AddFriend(auth);
 }
