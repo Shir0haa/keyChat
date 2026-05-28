@@ -13,7 +13,8 @@ public:
     ChatUserList(QWidget *parent = nullptr);
 protected:
     bool eventFilter(QObject *watched, QEvent *event) override;
-
+private:
+    bool _load_pending = false;
 signals:
     void sig_loading_chat_user();
 };

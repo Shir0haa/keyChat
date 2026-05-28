@@ -48,5 +48,8 @@
         <file>res/voice_chat_hover.png</file>
         <file>res/voice_chat_normal.png</file>
         <file>res/voice_chat_press.png</file>
+        <file>res/nailong.png</file>
+        <file>res/shiki_1.png</file>
+        <file>res/shiki_2.png</file>
     </qresource>
 </RCC>

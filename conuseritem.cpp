@@ -1,4 +1,4 @@
-#include "conuseritem.h"
+    #include "conuseritem.h"
 #include "ui_conuseritem.h"
 
 ConUserItem::ConUserItem(QWidget *parent) :
@@ -40,6 +40,7 @@ void ConUserItem::SetInfo(int uid, QString name, QString icon)
 
     // 加载图片
     QPixmap pixmap(_info->_icon);
+    if(pixmap.isNull()) pixmap = QPixmap(":/res/boniu.png");
 
     // 设置图片自动缩放
     ui->icon_lb->setPixmap(pixmap.scaled(ui->icon_lb->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
@@ -53,6 +54,7 @@ void ConUserItem::SetInfo(std::shared_ptr<AuthRsp> auth_rsp){
 
     // 加载图片
     QPixmap pixmap(_info->_icon);
+    if(pixmap.isNull()) pixmap = QPixmap(":/res/boniu.png");
 
     // 设置图片自动缩放
     ui->icon_lb->setPixmap(pixmap.scaled(ui->icon_lb->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
