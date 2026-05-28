@@ -22,6 +22,9 @@ bool RedisMgr::Get(const std::string& key, std::string& value)
 	if (connect == nullptr) {
 		return false;
 	}
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	 auto reply = (redisReply*)redisCommand(connect, "GET %s", key.c_str());
 	 if (reply == NULL) {
 		 std::cout << "[ GET  " << key << " ] failed" << std::endl;
@@ -51,6 +54,9 @@ bool RedisMgr::Set(const std::string &key, const std::string &value){
 	if (connect == nullptr) {
 		return false;
 	}
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	auto reply = (redisReply*)redisCommand(connect, "SET %s %s", key.c_str(), value.c_str());
 
 	//�������NULL��˵��ִ��ʧ��
@@ -84,6 +90,9 @@ bool RedisMgr::LPush(const std::string &key, const std::string &value)
 	if (connect == nullptr) {
 		return false;
 	}
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	auto reply = (redisReply*)redisCommand(connect, "LPUSH %s %s", key.c_str(), value.c_str());
 	if (NULL == reply)
 	{
@@ -111,6 +120,9 @@ bool RedisMgr::LPop(const std::string &key, std::string& value){
 	if (connect == nullptr) {
 		return false;
 	}
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	auto reply = (redisReply*)redisCommand(connect, "LPOP %s ", key.c_str());
 	if (reply == nullptr ) {
 		std::cout << "Execut command [ LPOP " << key<<  " ] failure ! " << std::endl;
@@ -137,6 +149,9 @@ bool RedisMgr::RPush(const std::string& key, const std::string& value) {
 	if (connect == nullptr) {
 		return false;
 	}
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	auto reply = (redisReply*)redisCommand(connect, "RPUSH %s %s", key.c_str(), value.c_str());
 	if (NULL == reply)
 	{
@@ -163,6 +178,9 @@ bool RedisMgr::RPop(const std::string& key, std::string& value) {
 	if (connect == nullptr) {
 		return false;
 	}
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	auto reply = (redisReply*)redisCommand(connect, "RPOP %s ", key.c_str());
 	if (reply == nullptr ) {
 		std::cout << "Execut command [ RPOP " << key << " ] failure ! " << std::endl;
@@ -188,6 +206,9 @@ bool RedisMgr::HSet(const std::string &key, const std::string &hkey, const std::
 	if (connect == nullptr) {
 		return false;
 	}
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	auto reply = (redisReply*)redisCommand(connect, "HSET %s %s %s", key.c_str(), hkey.c_str(), value.c_str());
 	if (reply == nullptr ) {
 		std::cout << "Execut command [ HSet " << key << "  " << hkey <<"  " << value << " ] failure ! " << std::endl;
@@ -214,6 +235,9 @@ bool RedisMgr::HSet(const char* key, const char* hkey, const char* hvalue, size_
 	if (connect == nullptr) {
 		return false;
 	}
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	 const char* argv[4];
 	 size_t argvlen[4];
 	 argv[0] = "HSET";
@@ -250,6 +274,9 @@ std::string RedisMgr::HGet(const std::string &key, const std::string &hkey)
 	if (connect == nullptr) {
 		return "";
 	}
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	const char* argv[3];
 	size_t argvlen[3];
 	argv[0] = "HGET";
