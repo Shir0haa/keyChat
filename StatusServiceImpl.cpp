@@ -7,11 +7,11 @@
 #include <boost/uuid/uuid_io.hpp>
 
 std::string generate_unique_string() {
-    // ´´½¨UUID¶ÔÏó
+    // ï¿½ï¿½ï¿½ï¿½UUIDï¿½ï¿½ï¿½ï¿½
     boost::uuids::random_generator gen;
     boost::uuids::uuid uuid = gen();
 
-    // ½«UUID×ª»»Îª×Ö·û´®
+    // ï¿½ï¿½UUID×ªï¿½ï¿½Îªï¿½Ö·ï¿½ï¿½ï¿½
     std::string unique_string = boost::uuids::to_string(uuid);
 
     return unique_string;
@@ -34,6 +34,8 @@ StatusServiceImpl::StatusServiceImpl()
 	auto& cfg = ConfigMgr::Inst();
 	auto server_list = cfg["chatservers"]["Name"];
 
+	std::cout << "server_list from config: [" << server_list << "]" << std::endl;
+
 	std::vector<std::string> words;
 
 	std::stringstream ss(server_list);
@@ -44,6 +46,7 @@ StatusServiceImpl::StatusServiceImpl()
 	}
 
 	for (auto& word : words) {
+		std::cout << "checking server: [" << word << "] Name=[" << cfg[word]["Name"] << "]" << std::endl;
 		if (cfg[word]["Name"].empty()) {
 			continue;
 		}
@@ -55,13 +58,14 @@ StatusServiceImpl::StatusServiceImpl()
 		_servers[server.name] = server;
 	}
 
+	std::cout << "_servers size: " << _servers.size() << std::endl;
 }
 
 ChatServer StatusServiceImpl::getChatServer() {
 	std::lock_guard<std::mutex> guard(_server_mtx);
-	// ¼ì²éÈÝÆ÷ÊÇ·ñÎª¿Õ
+	// ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ç·ï¿½Îªï¿½ï¿½
 	if (_servers.empty()) {
-		// ·µ»ØÒ»¸öÄ¬ÈÏµÄChatServer
+		// ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½Ä¬ï¿½Ïµï¿½ChatServer
 		ChatServer defaultServer;
 		defaultServer.host = "0.0.0.0";
 		defaultServer.port = "11451";
@@ -72,7 +76,7 @@ ChatServer StatusServiceImpl::getChatServer() {
 
 	auto count_str = RedisMgr::GetInstance()->HGet(LOGIN_COUNT, minServer.name);
 	if (count_str.empty()) {
-		//²»´æÔÚÔòÄ¬ÈÏÉèÖÃÎª×î´ó
+		//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Îªï¿½ï¿½ï¿½
 		minServer.con_count = INT_MAX;
 	}
 	else {
@@ -80,7 +84,7 @@ ChatServer StatusServiceImpl::getChatServer() {
 	}
 
 
-	// Ê¹ÓÃ·¶Î§»ùÓÚforÑ­»·
+	// Ê¹ï¿½Ã·ï¿½Î§ï¿½ï¿½ï¿½ï¿½forÑ­ï¿½ï¿½
 	for ( auto& server : _servers) {
 		
 		if (server.second.name == minServer.name) {
