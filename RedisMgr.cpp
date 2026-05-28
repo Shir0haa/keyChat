@@ -44,7 +44,9 @@ bool RedisMgr::Get(const std::string& key, std::string& value)
 	if (connect == nullptr) {
 		return false;
 	}
-
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 
 	// 执行 GET 命令
 	auto reply = (redisReply*)redisCommand(connect, "GET %s", key.c_str());
@@ -52,7 +54,7 @@ bool RedisMgr::Get(const std::string& key, std::string& value)
 	// 如果返回值为NULL，说明网络可能断开或者命令执行失败
 	if (reply == NULL) {
 		std::cout << "[ GET  " << key << " ] failed" << std::endl;
-		freeReplyObject(reply); // 释放reply内存，避免内存泄漏
+		//freeReplyObject(reply); // 释放reply内存，避免内存泄漏
 		return false;
 	}
 
@@ -80,6 +82,9 @@ bool RedisMgr::Set(const std::string& key, const std::string& value) {
 	if (connect == nullptr) {
 		return false;
 	}
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	// 执行SET命令
 	auto reply = (redisReply*)redisCommand(connect, "SET %s %s", key.c_str(), value.c_str());
 
@@ -87,7 +92,7 @@ bool RedisMgr::Set(const std::string& key, const std::string& value) {
 	if (NULL == reply)
 	{
 		std::cout << "Execut command [ SET " << key << "  " << value << " ] failure ! " << std::endl;
-		freeReplyObject(reply);
+		//freeReplyObject(reply);
 		_con_pool->returnConnection(connect);
 		return false;
 	}
@@ -118,6 +123,9 @@ bool RedisMgr::Auth(const std::string& password)
 		_con_pool->returnConnection(connect);
 		return false;
 	}
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	// 执行AUTH命令验证密码
 	auto reply = (redisReply*)redisCommand(connect, "AUTH %s", password.c_str());
 	
@@ -146,6 +154,9 @@ bool RedisMgr::LPush(const std::string& key, const std::string& value)
 		_con_pool->returnConnection(connect);
 		return false;
 	}
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	auto reply = (redisReply*)redisCommand(connect, "LPUSH %s %s", key.c_str(), value.c_str());
 	if (NULL == reply)
 	{
@@ -177,7 +188,9 @@ bool RedisMgr::LPop(const std::string& key, std::string& value) {
 		_con_pool->returnConnection(connect);
 		return false;
 	}
-	
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	auto reply = (redisReply*)redisCommand(connect, "LPOP %s ", key.c_str());
 	
 	// 判断结果是否为空，或者是否为 Nil（代表列表为空或不存在）
@@ -202,7 +215,9 @@ bool RedisMgr::RPush(const std::string& key, const std::string& value) {
 	if (connect == nullptr) {
 		return false;
 	}
-	
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	auto reply = (redisReply*)redisCommand(connect, "RPUSH %s %s", key.c_str(), value.c_str());
 	if (NULL == reply)
 	{
@@ -233,6 +248,9 @@ bool RedisMgr::RPop(const std::string& key, std::string& value) {
 	if (connect == nullptr) {
 		return false;
 	}
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	auto reply = (redisReply*)redisCommand(connect, "RPOP %s ", key.c_str());
 	
 	// 判断结果是否为空，或者是否为 Nil（代表列表为空或不存在）
@@ -257,7 +275,9 @@ bool RedisMgr::HSet(const std::string& key, const std::string& hkey, const std::
 	if (connect == nullptr) {
 		return "";
 	}
-	
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	auto reply = (redisReply*)redisCommand(connect, "HSET %s %s %s", key.c_str(), hkey.c_str(), value.c_str());
 	
 	// HSET 返回值为整型，代表新创建字段或更新已有字段的状态
@@ -282,7 +302,9 @@ bool RedisMgr::HSet(const char* key, const char* hkey, const char* hvalue, size_
 	if (connect == nullptr) {
 		return false;
 	}
-
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	// 使用 redisCommandArgv 构造命令，避免遇到特殊字符发生截断错误
 	const char* argv[4];
 	size_t argvlen[4];
@@ -321,6 +343,9 @@ std::string RedisMgr::HGet(const std::string& key, const std::string& hkey)
 	if (connect == nullptr) {
 		return "";
 	}
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	// 同样使用 redisCommandArgv 提高安全性并保证处理含有空格的 key 等情况
 	const char* argv[3];
 	size_t argvlen[3];
@@ -359,6 +384,9 @@ bool RedisMgr::Del(const std::string& key)
 	if (connect == nullptr) {
 		return false;
 	}
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	auto reply = (redisReply*)redisCommand(connect, "DEL %s", key.c_str());
 	
 	// DEL 返回值为被删除key的数量，因此应该是整型
@@ -384,6 +412,9 @@ bool RedisMgr::ExistsKey(const std::string& key)
 	if (connect == nullptr) {
 		return false;
 	}
+	Defer defer([&connect, this]() {
+		_con_pool->returnConnection(connect);
+		});
 	auto reply = (redisReply*)redisCommand(connect, "exists %s", key.c_str());
 	
 	// EXISTS 命令返回整型，1表示存在，0表示不存在
