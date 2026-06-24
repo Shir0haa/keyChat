@@ -1,0 +1,44 @@
+#include "mainwindow.h"
+
+#include <QApplication>
+#include <QFile>
+#include "global.h"
+
+int main(int argc, char *argv[])
+{
+    QApplication a(argc, argv);
+    MainWindow w;
+
+    QFile qss(":/style/stylesheet.qss");
+
+    if( qss.open(QFile::ReadOnly))
+    {
+        qDebug("open success");
+        QString style = QLatin1String(qss.readAll());
+        a.setStyleSheet(style);
+        qss.close();
+    }else{
+        qDebug("Open failed");
+    }
+
+    // 获取当前应用程序的路径
+    QString app_path = QCoreApplication::applicationDirPath();
+    // 拼接文件名
+    QString fileName = "config.ini";
+    QString config_path = QDir::toNativeSeparators(app_path +
+                                                   QDir::separator() + fileName);
+    // 从构建根目录读取（即 debug 的父目录）
+    // QString config_path = QDir::toNativeSeparators(app_path + "/../config.ini");
+    QSettings settings(config_path, QSettings::IniFormat);
+    QString gate_host = settings.value("GateServer/host").toString();
+    QString gate_port = settings.value("GateServer/port").toString();
+    gate_url_prefix = "http://"+gate_host+":"+gate_port;
+
+    qDebug() << "config_path:" << config_path;
+    qDebug() << "gate_host:" << gate_host;
+    qDebug() << "gate_port:" << gate_port;
+    qDebug() << "gate_url_prefix:" << gate_url_prefix;
+
+    w.show();
+    return QCoreApplication::exec();
+}
